@@ -3,8 +3,9 @@ from sqlalchemy import create_engine, Column, Integer, String, Enum, Index
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 import enum
+import os
 
-DATABASE_URL = "sqlite:///./tickets.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tickets.db")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
@@ -24,7 +25,7 @@ class Ticket(Base):
     __table_args__ = (Index('idx_status_priority', 'status', 'priority'),)
 
 Base.metadata.create_all(bind=engine)
-app = FastAPI(title="Scalable Ticketing System - Mini ServiceNow Clone")
+app = FastAPI(title="Ticketing System API")
 
 def get_db():
     db = SessionLocal()
@@ -55,4 +56,4 @@ def update_status(ticket_id: int, new_status: TicketStatus, db: Session = Depend
 
 @app.get("/")
 def health():
-    return {"status": "Running", "features": "Scalable storage, indexed queries, fault-tolerant state"}
+    return {"status": "Running"}
